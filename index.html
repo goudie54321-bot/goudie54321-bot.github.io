@@ -157,7 +157,7 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 720px;
+      max-width: 780px;
       margin: 0 auto;
       padding: 72px 24px 56px;
       flex: 1;
@@ -430,6 +430,135 @@
       word-break: break-all;
     }
 
+    /* Selected Works (Pure Showcase Glassmorphism Cards) */
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .work-card {
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(
+        145deg,
+        rgba(22, 29, 42, 0.56) 0%,
+        rgba(15, 21, 32, 0.46) 100%
+      );
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.17);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+        0 6px 22px rgba(2, 6, 15, 0.34);
+      cursor: default;
+      transition:
+        background 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease;
+    }
+
+    .work-card:hover {
+      background: linear-gradient(
+        145deg,
+        rgba(26, 35, 50, 0.64) 0%,
+        rgba(17, 24, 36, 0.54) 100%
+      );
+      border-color: rgba(148, 163, 184, 0.32);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+        0 8px 26px rgba(1, 4, 12, 0.46);
+    }
+
+    .work-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .work-icon-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background-color: rgba(56, 139, 253, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.22);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .work-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .private-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text-secondary);
+      background-color: rgba(110, 118, 129, 0.15);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      padding: 2px 9px;
+      line-height: 1.45;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .lock-icon {
+      width: 11px;
+      height: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .work-name {
+      margin: 0 0 4px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .work-subtitle {
+      margin: 0 0 10px;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: var(--accent);
+      opacity: 0.88;
+      line-height: 1.45;
+    }
+
+    .work-desc {
+      margin: 0 0 16px;
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+      line-height: 1.62;
+    }
+
+    .work-tags {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding-top: 13px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
     /* Skills (Glassmorphism) */
     .skills-grid {
       display: flex;
@@ -512,6 +641,17 @@
     a:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 3px;
+    }
+
+    @media (max-width: 640px) {
+      .works-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .work-card {
+        padding: 18px;
+      }
     }
 
     @media (max-width: 600px) {
@@ -598,9 +738,9 @@
 
     <section class="section" aria-labelledby="projects-heading">
       <h2 id="projects-heading" class="section-title">
-        <span>Featured Project</span>
+        <span>Featured</span>
         <span class="section-title-sep" aria-hidden="true">·</span>
-        <span>核心开源项目</span>
+        <span>开源项目</span>
       </h2>
       <a class="project-card" href="https://github.com/goudie54321-bot/github-zh-cn" target="_blank" rel="noopener noreferrer">
         <div class="project-header">
@@ -628,6 +768,99 @@
           <span class="meta-path">github.com/goudie54321-bot/github-zh-cn</span>
         </div>
       </a>
+    </section>
+
+    <section class="section" aria-labelledby="works-heading">
+      <h2 id="works-heading" class="section-title">
+        <span>Selected Works</span>
+        <span class="section-title-sep" aria-hidden="true">·</span>
+        <span>更多工具与实践</span>
+      </h2>
+      <div class="works-grid">
+        <article class="work-card">
+          <div class="work-top">
+            <span class="work-icon-box" aria-hidden="true">
+              <svg class="work-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                <path d="M8.5 7h7"/>
+                <path d="M8.5 11h5"/>
+              </svg>
+            </span>
+            <span class="private-badge">
+              <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+              </svg>
+              <span>Local-first / Private</span>
+            </span>
+          </div>
+          <h3 class="work-name">AutoVocab（本地优先背单词工具）</h3>
+          <p class="work-subtitle">Local-first FSRS Vocabulary PWA</p>
+          <p class="work-desc">基于 FSRS 间隔重复算法的离线背单词应用，支持多级词表与本地 JSON 备份恢复，零广告免服务端。</p>
+          <div class="work-tags">
+            <span class="meta-tag">PWA</span>
+            <span class="meta-tag">FSRS</span>
+            <span class="meta-tag">Local-first</span>
+          </div>
+        </article>
+
+        <article class="work-card">
+          <div class="work-top">
+            <span class="work-icon-box" aria-hidden="true">
+              <svg class="work-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6"/>
+                <path d="M8 13h8"/>
+                <path d="M8 17h8"/>
+                <path d="M8 9h2"/>
+              </svg>
+            </span>
+            <span class="private-badge">
+              <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+              </svg>
+              <span>Local-first / Private</span>
+            </span>
+          </div>
+          <h3 class="work-name">报销单与对账单自动清洗工具</h3>
+          <p class="work-subtitle">Offline Financial Sheet &amp; Invoice Cleaner</p>
+          <p class="work-desc">面向小微企业财务场景的单文件离线清洗与异常提醒工具，支持 CSV/Excel/PDF、XML/OFD 电子发票解析与双模 OCR，数据全程本地处理。</p>
+          <div class="work-tags">
+            <span class="meta-tag">Single-file HTML</span>
+            <span class="meta-tag">OCR</span>
+            <span class="meta-tag">Offline</span>
+          </div>
+        </article>
+
+        <article class="work-card">
+          <div class="work-top">
+            <span class="work-icon-box" aria-hidden="true">
+              <svg class="work-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <path d="M7 9l3.5 3L7 15"/>
+                <path d="M12.5 15h4.5"/>
+              </svg>
+            </span>
+            <span class="private-badge">
+              <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+              </svg>
+              <span>Local-first / Private</span>
+            </span>
+          </div>
+          <h3 class="work-name">Windows 桌面自动化脚本</h3>
+          <p class="work-subtitle">Windows Desktop Automation Script</p>
+          <p class="work-desc">基于 Python 的本地桌面流程自动化工具，探索日常重复操作与多步骤工作流的自动执行。</p>
+          <div class="work-tags">
+            <span class="meta-tag">Python</span>
+            <span class="meta-tag">Automation</span>
+            <span class="meta-tag">Windows</span>
+          </div>
+        </article>
+      </div>
     </section>
 
     <section class="section" aria-labelledby="skills-heading">
