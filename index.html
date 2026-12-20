@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161b22' stroke='%2330363d' stroke-width='1.5'/%3E%3Cpath d='M9 11.5L14.5 16L9 20.5M17 20.5H23' fill='none' stroke='%2358a6ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
     :root {
+      --bg-deep: #070b14;
       --bg-canvas: #0d1117;
       --bg-surface: #161b22;
       --bg-surface-hover: #1c2129;
@@ -16,7 +17,7 @@
       --border-subtle: #21262d;
       --border-accent: rgba(88, 166, 255, 0.55);
       --text-primary: #e6edf3;
-      --text-secondary: #8b949e;
+      --text-secondary: #94a0ad;
       --text-muted: #6e7681;
       --accent: #58a6ff;
       --accent-subtle: rgba(56, 139, 253, 0.12);
@@ -33,7 +34,7 @@
     }
 
     html {
-      background-color: var(--bg-canvas);
+      background-color: var(--bg-deep);
       color: var(--text-primary);
       font-family: var(--font-sans);
       line-height: 1.6;
@@ -44,14 +45,117 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background-color: var(--bg-canvas);
-      background-image: radial-gradient(ellipse 80% 45% at 50% -15%, rgba(56, 139, 253, 0.14), transparent 70%);
-      background-repeat: no-repeat;
+      background-color: var(--bg-deep);
+      background-image: linear-gradient(160deg, #070b14 0%, #0a101d 48%, #0d1117 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
     }
 
+    /* Background Stage: Aurora Orbs & Dot Grid */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    .aurora-orb--tr {
+      top: -220px;
+      right: -180px;
+      width: min(760px, 88vw);
+      height: min(760px, 88vw);
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(88, 130, 255, 0.19) 0%,
+        rgba(124, 92, 252, 0.12) 36%,
+        rgba(56, 139, 253, 0.04) 60%,
+        transparent 74%
+      );
+      animation: aurora-drift-tr 22s ease-in-out infinite alternate;
+    }
+
+    .aurora-orb--bl {
+      bottom: -240px;
+      left: -190px;
+      width: min(740px, 88vw);
+      height: min(740px, 88vw);
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(34, 197, 220, 0.15) 0%,
+        rgba(45, 160, 210, 0.09) 38%,
+        rgba(20, 120, 165, 0.03) 62%,
+        transparent 74%
+      );
+      animation: aurora-drift-bl 26s ease-in-out infinite alternate;
+    }
+
+    @keyframes aurora-drift-tr {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.8;
+      }
+      100% {
+        transform: translate3d(-42px, 32px, 0) scale(1.09);
+        opacity: 1;
+      }
+    }
+
+    @keyframes aurora-drift-bl {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.75;
+      }
+      100% {
+        transform: translate3d(44px, -34px, 0) scale(1.08);
+        opacity: 0.98;
+      }
+    }
+
+    .bg-dot-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.17) 1px, transparent 1px);
+      background-size: 26px 26px;
+      background-position: center center;
+      -webkit-mask-image: radial-gradient(
+        ellipse 78% 72% at 50% 45%,
+        #000 26%,
+        rgba(0, 0, 0, 0.52) 62%,
+        transparent 96%
+      );
+      mask-image: radial-gradient(
+        ellipse 78% 72% at 50% 45%,
+        #000 26%,
+        rgba(0, 0, 0, 0.52) 62%,
+        transparent 96%
+      );
+    }
+
+    /* Interactive Constellation & Meteor Canvas */
+    #cosmos-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Main Content Layer (do not set overflow/opacity/filter so backdrop-filter samples background) */
     .container {
+      position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
@@ -78,8 +182,10 @@
       margin-bottom: 20px;
       padding: 4px 10px;
       border-radius: 999px;
-      background-color: rgba(22, 27, 34, 0.8);
-      border: 1px solid var(--border-subtle);
+      background-color: rgba(18, 24, 36, 0.58);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
     }
 
     .status-dot {
@@ -115,15 +221,17 @@
       font-size: 0.92rem;
       color: var(--accent);
       background-color: var(--accent-subtle);
-      border: 1px solid rgba(56, 139, 253, 0.25);
+      border: 1px solid rgba(56, 139, 253, 0.28);
       border-radius: 6px;
       padding: 2px 9px;
       text-decoration: none;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .handle:hover {
-      background-color: rgba(56, 139, 253, 0.2);
+      background-color: rgba(56, 139, 253, 0.22);
       border-color: var(--border-accent);
     }
 
@@ -163,34 +271,50 @@
       display: inline-block;
       width: 14px;
       height: 1px;
-      background-color: var(--border-default);
+      background-color: rgba(148, 163, 184, 0.3);
     }
 
     .section-title-sep {
       color: var(--text-muted);
     }
 
-    /* Project Card */
+    /* Project Card (Glassmorphism) */
     .project-card {
       display: block;
       text-decoration: none;
       color: inherit;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-default);
+      background: linear-gradient(
+        145deg,
+        rgba(22, 29, 42, 0.58) 0%,
+        rgba(15, 21, 32, 0.48) 100%
+      );
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
       border-radius: 12px;
       padding: 22px 24px;
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+        0 6px 24px rgba(2, 6, 15, 0.38);
       transition:
         transform 0.22s ease,
-        background-color 0.22s ease,
+        background 0.22s ease,
         border-color 0.22s ease,
         box-shadow 0.22s ease;
     }
 
     .project-card:hover {
       transform: translateY(-2px);
-      background-color: var(--bg-surface-hover);
-      border-color: var(--border-accent);
-      box-shadow: 0 8px 24px rgba(1, 4, 9, 0.45), 0 0 0 1px rgba(88, 166, 255, 0.15);
+      background: linear-gradient(
+        145deg,
+        rgba(28, 37, 54, 0.68) 0%,
+        rgba(18, 25, 38, 0.58) 100%
+      );
+      border-color: rgba(88, 166, 255, 0.52);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+        0 10px 28px rgba(1, 4, 12, 0.52),
+        0 0 22px rgba(56, 139, 253, 0.12);
     }
 
     .project-header {
@@ -228,8 +352,8 @@
       font-family: var(--font-mono);
       font-size: 0.78rem;
       color: var(--text-secondary);
-      background-color: rgba(110, 118, 129, 0.14);
-      border: 1px solid var(--border-default);
+      background-color: rgba(110, 118, 129, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 6px;
       padding: 1px 7px;
       line-height: 1.45;
@@ -269,7 +393,7 @@
       align-items: center;
       gap: 10px 16px;
       padding-top: 14px;
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
       font-size: 0.8rem;
       color: var(--text-secondary);
     }
@@ -292,8 +416,8 @@
       font-family: var(--font-mono);
       font-size: 0.74rem;
       color: var(--text-secondary);
-      background-color: rgba(56, 139, 253, 0.08);
-      border: 1px solid rgba(56, 139, 253, 0.2);
+      background-color: rgba(56, 139, 253, 0.1);
+      border: 1px solid rgba(56, 139, 253, 0.24);
       border-radius: 999px;
       padding: 1px 8px;
     }
@@ -306,7 +430,7 @@
       word-break: break-all;
     }
 
-    /* Skills */
+    /* Skills (Glassmorphism) */
     .skills-grid {
       display: flex;
       flex-wrap: wrap;
@@ -320,24 +444,34 @@
       font-family: var(--font-mono);
       font-size: 0.84rem;
       color: var(--text-primary);
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-default);
+      background-color: rgba(20, 27, 39, 0.52);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.17);
       border-radius: 999px;
       padding: 7px 14px;
-      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+      transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease;
     }
 
     .skill-pill:hover {
-      border-color: var(--border-accent);
-      background-color: var(--bg-surface-hover);
+      border-color: rgba(88, 166, 255, 0.5);
+      background-color: rgba(28, 38, 55, 0.7);
       color: var(--accent);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+        0 4px 12px rgba(2, 6, 15, 0.32);
     }
 
     /* Footer */
     .footer {
       margin-top: auto;
       padding-top: 24px;
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -429,6 +563,10 @@
         animation-duration: 0.01ms !important;
       }
 
+      .aurora-orb {
+        animation: none !important;
+      }
+
       .project-card:hover,
       .project-card:hover .arrow-icon {
         transform: none;
@@ -437,6 +575,13 @@
   </style>
 </head>
 <body>
+  <div class="bg-stage" aria-hidden="true">
+    <div class="aurora-orb aurora-orb--tr"></div>
+    <div class="aurora-orb aurora-orb--bl"></div>
+    <div class="bg-dot-grid"></div>
+  </div>
+  <canvas id="cosmos-canvas" aria-hidden="true"></canvas>
+
   <main class="container">
     <header class="hero">
       <div class="status-line">
@@ -510,5 +655,377 @@
       <span class="copyright">© Zhenglong Wei</span>
     </footer>
   </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var canvas = document.getElementById('cosmos-canvas');
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var reducedMotion = motionQuery.matches;
+
+      var MOUSE_RADIUS = 160;
+      var LINK_DIST = 120;
+      var MAX_METEORS = 2;
+      var STAR_PALETTE = [
+        '226, 236, 255',
+        '226, 236, 255',
+        '168, 210, 255',
+        '168, 210, 255',
+        '145, 228, 242'
+      ];
+
+      var width = 0;
+      var height = 0;
+      var dpr = 1;
+      var mobile = false;
+      var stars = [];
+      var meteors = [];
+      var rafId = null;
+      var lastTime = 0;
+      var nextMeteorTime = 0;
+      var resizeTimer = null;
+
+      var mouse = {
+        x: 0,
+        y: 0,
+        active: false
+      };
+
+      function isMobileOrCoarse() {
+        return window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
+      }
+
+      function computeStarCount() {
+        var area = width * height;
+        if (mobile) {
+          return Math.min(30, Math.max(20, Math.round(area / 30000)));
+        }
+        return Math.min(68, Math.max(48, Math.round(area / 23000)));
+      }
+
+      function createStar() {
+        var angle = Math.random() * Math.PI * 2;
+        var speed = 0.08 + Math.random() * 0.16;
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          ox: 0,
+          oy: 0,
+          r: 0.75 + Math.random() * 1.15,
+          baseAlpha: 0.24 + Math.random() * 0.48,
+          phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.0009 + Math.random() * 0.0014,
+          rgb: STAR_PALETTE[Math.floor(Math.random() * STAR_PALETTE.length)]
+        };
+      }
+
+      function initStars() {
+        var count = computeStarCount();
+        stars = [];
+        for (var i = 0; i < count; i++) {
+          stars.push(createStar());
+        }
+      }
+
+      function resizeCanvas() {
+        width = window.innerWidth || document.documentElement.clientWidth || 1280;
+        height = window.innerHeight || document.documentElement.clientHeight || 720;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        mobile = isMobileOrCoarse();
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (mobile) {
+          mouse.active = false;
+        }
+      }
+
+      function spawnMeteor() {
+        if (meteors.length >= MAX_METEORS) return;
+        var angle = ((142 + Math.random() * 13) * Math.PI) / 180;
+        var speed = 11.5 + Math.random() * 4.5;
+        meteors.push({
+          x: width * (0.32 + Math.random() * 0.78),
+          y: -20 + Math.random() * (height * 0.25),
+          dirX: Math.cos(angle),
+          dirY: Math.sin(angle),
+          speed: speed,
+          tailLen: 100 + Math.random() * 65,
+          traveled: 0,
+          maxTravel: Math.min(width, height) * (0.55 + Math.random() * 0.4) + 220
+        });
+      }
+
+      function renderStatic() {
+        ctx.clearRect(0, 0, width, height);
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + s.rgb + ', ' + s.baseAlpha.toFixed(3) + ')';
+          ctx.fill();
+        }
+      }
+
+      function drawStarsAndLinks(now, dtScale) {
+        var interactive = !mobile && mouse.active;
+        var nearby = [];
+        var margin = 10;
+        var ease = Math.min(1, 0.06 * dtScale);
+
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          s.x += s.vx * dtScale;
+          s.y += s.vy * dtScale;
+
+          if (s.x < -margin) s.x = width + margin;
+          else if (s.x > width + margin) s.x = -margin;
+          if (s.y < -margin) s.y = height + margin;
+          else if (s.y > height + margin) s.y = -margin;
+
+          var targetOx = 0;
+          var targetOy = 0;
+          var mFactor = 0;
+
+          if (interactive) {
+            var dx = mouse.x - s.x;
+            var dy = mouse.y - s.y;
+            var dist = Math.hypot(dx, dy);
+            if (dist < MOUSE_RADIUS && dist > 1) {
+              mFactor = 1 - dist / MOUSE_RADIUS;
+              targetOx = (dx / dist) * mFactor * 14;
+              targetOy = (dy / dist) * mFactor * 14;
+            }
+          }
+
+          s.ox += (targetOx - s.ox) * ease;
+          s.oy += (targetOy - s.oy) * ease;
+
+          var rx = s.x + s.ox;
+          var ry = s.y + s.oy;
+
+          if (mFactor > 0) {
+            nearby.push({ rx: rx, ry: ry, mFactor: mFactor });
+          }
+
+          var twinkle = 0.72 + 0.28 * Math.sin(now * s.twinkleSpeed + s.phase);
+          var alpha = s.baseAlpha * twinkle;
+
+          ctx.beginPath();
+          ctx.arc(rx, ry, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + s.rgb + ', ' + alpha.toFixed(3) + ')';
+          ctx.fill();
+        }
+
+        if (!interactive || nearby.length === 0) return;
+
+        ctx.lineCap = 'round';
+        for (var a = 0; a < nearby.length; a++) {
+          var p1 = nearby[a];
+
+          // Subtle guide line toward cursor
+          ctx.beginPath();
+          ctx.moveTo(p1.rx, p1.ry);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = 'rgba(88, 166, 255, ' + (p1.mFactor * 0.16).toFixed(3) + ')';
+          ctx.lineWidth = 0.65;
+          ctx.stroke();
+
+          // Constellation lines between nearby stars
+          for (var b = a + 1; b < nearby.length; b++) {
+            var p2 = nearby[b];
+            var d = Math.hypot(p1.rx - p2.rx, p1.ry - p2.ry);
+            if (d < LINK_DIST) {
+              var lineAlpha = (1 - d / LINK_DIST) * Math.min(p1.mFactor, p2.mFactor) * 0.42;
+              if (lineAlpha > 0.01) {
+                ctx.beginPath();
+                ctx.moveTo(p1.rx, p1.ry);
+                ctx.lineTo(p2.rx, p2.ry);
+                ctx.strokeStyle = 'rgba(121, 192, 255, ' + lineAlpha.toFixed(3) + ')';
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+              }
+            }
+          }
+        }
+      }
+
+      function updateAndDrawMeteors(now, dtScale) {
+        if (now >= nextMeteorTime) {
+          spawnMeteor();
+          nextMeteorTime = now + 3000 + Math.random() * 4000;
+        }
+
+        for (var i = meteors.length - 1; i >= 0; i--) {
+          var m = meteors[i];
+          var step = m.speed * dtScale;
+          m.x += m.dirX * step;
+          m.y += m.dirY * step;
+          m.traveled += step;
+
+          var tailX = m.x - m.dirX * m.tailLen;
+          var tailY = m.y - m.dirY * m.tailLen;
+
+          if (m.traveled >= m.maxTravel || tailX < -60 || tailY > height + 60) {
+            meteors.splice(i, 1);
+            continue;
+          }
+
+          var progress = m.traveled / m.maxTravel;
+          var alpha = 1;
+          if (progress < 0.12) {
+            alpha = progress / 0.12;
+          } else if (progress > 0.68) {
+            alpha = Math.max(0, (1 - progress) / 0.32);
+          }
+
+          var grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+          grad.addColorStop(0, 'rgba(242, 249, 255, ' + (0.92 * alpha).toFixed(3) + ')');
+          grad.addColorStop(0.28, 'rgba(125, 198, 255, ' + (0.48 * alpha).toFixed(3) + ')');
+          grad.addColorStop(1, 'rgba(88, 150, 255, 0)');
+
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          var glow = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 7);
+          glow.addColorStop(0, 'rgba(255, 255, 255, ' + (0.88 * alpha).toFixed(3) + ')');
+          glow.addColorStop(0.38, 'rgba(145, 210, 255, ' + (0.36 * alpha).toFixed(3) + ')');
+          glow.addColorStop(1, 'rgba(88, 166, 255, 0)');
+
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 7, 0, Math.PI * 2);
+          ctx.fillStyle = glow;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 1.2, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.95 * alpha).toFixed(3) + ')';
+          ctx.fill();
+        }
+      }
+
+      function tick(now) {
+        if (reducedMotion || document.hidden) {
+          rafId = null;
+          return;
+        }
+        var dt = now - lastTime;
+        lastTime = now;
+        var dtScale = Math.min(Math.max(dt, 1), 48) / 16.667;
+
+        ctx.clearRect(0, 0, width, height);
+        drawStarsAndLinks(now, dtScale);
+        updateAndDrawMeteors(now, dtScale);
+
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      function startLoop() {
+        if (reducedMotion || document.hidden || rafId !== null) return;
+        lastTime = performance.now();
+        if (nextMeteorTime < lastTime) {
+          nextMeteorTime = lastTime + 2000 + Math.random() * 2200;
+        }
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      function stopLoop() {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function applyMotionMode() {
+        reducedMotion = motionQuery.matches;
+        if (reducedMotion) {
+          stopLoop();
+          meteors = [];
+          mouse.active = false;
+          for (var i = 0; i < stars.length; i++) {
+            stars[i].ox = 0;
+            stars[i].oy = 0;
+          }
+          renderStatic();
+        } else {
+          nextMeteorTime = performance.now() + 2000 + Math.random() * 2200;
+          startLoop();
+        }
+      }
+
+      window.addEventListener('mousemove', function (e) {
+        if (mobile || reducedMotion) return;
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      }, { passive: true });
+
+      document.addEventListener('mouseleave', function () {
+        mouse.active = false;
+      });
+
+      window.addEventListener('blur', function () {
+        mouse.active = false;
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          stopLoop();
+        } else if (!reducedMotion) {
+          nextMeteorTime = performance.now() + 2200 + Math.random() * 2500;
+          startLoop();
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        if (resizeTimer) window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(function () {
+          var prevW = width || 1;
+          var prevH = height || 1;
+          var prevMobile = mobile;
+          resizeCanvas();
+          if (mobile !== prevMobile) {
+            initStars();
+          } else {
+            var sx = width / prevW;
+            var sy = height / prevH;
+            for (var i = 0; i < stars.length; i++) {
+              stars[i].x = Math.min(width, Math.max(0, stars[i].x * sx));
+              stars[i].y = Math.min(height, Math.max(0, stars[i].y * sy));
+            }
+          }
+          if (reducedMotion) {
+            renderStatic();
+          }
+        }, 120);
+      }, { passive: true });
+
+      if (typeof motionQuery.addEventListener === 'function') {
+        motionQuery.addEventListener('change', applyMotionMode);
+      } else if (typeof motionQuery.addListener === 'function') {
+        motionQuery.addListener(applyMotionMode);
+      }
+
+      resizeCanvas();
+      initStars();
+      applyMotionMode();
+    })();
+  </script>
 </body>
 </html>
