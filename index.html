@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Zhenglong Wei (goudie54321-bot) — Undergrad building browser extensions, Python automation &amp; local-first web tools | AI video &amp; motion graphics (Remotion / Three.js)">
+  <title>Zhenglong Wei · goudie54321-bot</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161b22' stroke='%2330363d' stroke-width='1.5'/%3E%3Cpath d='M9 11.5L14.5 16L9 20.5M17 20.5H23' fill='none' stroke='%2358a6ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-canvas: #0d1117;
+      --bg-surface: #161b22;
+      --bg-surface-hover: #1c2129;
+      --border-default: #30363d;
+      --border-subtle: #21262d;
+      --border-accent: rgba(88, 166, 255, 0.55);
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --accent: #58a6ff;
+      --accent-subtle: rgba(56, 139, 253, 0.12);
+      --green: #3fb950;
+      --js-yellow: #f1e05a;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(ellipse 80% 45% at 50% -15%, rgba(56, 139, 253, 0.14), transparent 70%);
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 72px 24px 56px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .hero {
+      margin-bottom: 48px;
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: rgba(22, 27, 34, 0.8);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.18);
+      flex-shrink: 0;
+    }
+
+    .identity {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px 14px;
+      margin-bottom: 18px;
+    }
+
+    .name {
+      margin: 0;
+      font-size: clamp(1.85rem, 4.5vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .handle {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--accent);
+      background-color: var(--accent-subtle);
+      border: 1px solid rgba(56, 139, 253, 0.25);
+      border-radius: 6px;
+      padding: 2px 9px;
+      text-decoration: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .handle:hover {
+      background-color: rgba(56, 139, 253, 0.2);
+      border-color: var(--border-accent);
+    }
+
+    .bio-en {
+      margin: 0 0 10px;
+      font-size: 1.02rem;
+      color: var(--text-primary);
+      line-height: 1.65;
+    }
+
+    .bio-zh {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 42px;
+    }
+
+    .section-title {
+      margin: 0 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 14px;
+      height: 1px;
+      background-color: var(--border-default);
+    }
+
+    .section-title-sep {
+      color: var(--text-muted);
+    }
+
+    /* Project Card */
+    .project-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      padding: 22px 24px;
+      transition:
+        transform 0.22s ease,
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-2px);
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-accent);
+      box-shadow: 0 8px 24px rgba(1, 4, 9, 0.45), 0 0 0 1px rgba(88, 166, 255, 0.15);
+    }
+
+    .project-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .project-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      min-width: 0;
+    }
+
+    .repo-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .project-name {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.35;
+    }
+
+    .repo-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background-color: rgba(110, 118, 129, 0.14);
+      border: 1px solid var(--border-default);
+      border-radius: 6px;
+      padding: 1px 7px;
+      line-height: 1.45;
+    }
+
+    .arrow-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: transform 0.22s ease, color 0.22s ease;
+    }
+
+    .project-card:hover .arrow-icon {
+      color: var(--accent);
+      transform: translate(2px, -2px);
+    }
+
+    .project-desc-zh {
+      margin: 0 0 6px;
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .project-desc-en {
+      margin: 0 0 18px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .project-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lang-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--js-yellow);
+      flex-shrink: 0;
+    }
+
+    .meta-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      background-color: rgba(56, 139, 253, 0.08);
+      border: 1px solid rgba(56, 139, 253, 0.2);
+      border-radius: 999px;
+      padding: 1px 8px;
+    }
+
+    .meta-path {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      word-break: break-all;
+    }
+
+    /* Skills */
+    .skills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .skill-pill {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 999px;
+      padding: 7px 14px;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .skill-pill:hover {
+      border-color: var(--border-accent);
+      background-color: var(--bg-surface-hover);
+      color: var(--accent);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: auto;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .footer-link:hover {
+      color: var(--accent);
+    }
+
+    .github-icon {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .copyright {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Accessibility */
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 44px 18px 40px;
+      }
+
+      .hero {
+        margin-bottom: 36px;
+      }
+
+      .section {
+        margin-bottom: 34px;
+      }
+
+      .bio-en {
+        font-size: 0.96rem;
+      }
+
+      .bio-zh {
+        font-size: 0.9rem;
+      }
+
+      .project-card {
+        padding: 18px 18px;
+      }
+
+      .meta-path {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .skill-pill {
+        font-size: 0.8rem;
+        padding: 6px 12px;
+      }
+
+      .footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+
+      .project-card:hover,
+      .project-card:hover .arrow-icon {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="status-line">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>OPEN SOURCE · BUILDER</span>
+      </div>
+      <div class="identity">
+        <h1 class="name">Zhenglong Wei</h1>
+        <a class="handle" href="https://github.com/goudie54321-bot" target="_blank" rel="noopener noreferrer">goudie54321-bot</a>
+      </div>
+      <p class="bio-en">Undergrad building browser extensions, Python automation &amp; local-first web tools | AI video &amp; motion graphics (Remotion / Three.js)</p>
+      <p class="bio-zh">本科在读 · 专注浏览器扩展、Python 自动化与本地优先 Web 工具开发，探索 AI 视频与动态图形（Remotion / Three.js）</p>
+    </header>
+
+    <section class="section" aria-labelledby="projects-heading">
+      <h2 id="projects-heading" class="section-title">
+        <span>Featured Project</span>
+        <span class="section-title-sep" aria-hidden="true">·</span>
+        <span>核心开源项目</span>
+      </h2>
+      <a class="project-card" href="https://github.com/goudie54321-bot/github-zh-cn" target="_blank" rel="noopener noreferrer">
+        <div class="project-header">
+          <div class="project-title-wrap">
+            <svg class="repo-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/>
+            </svg>
+            <h3 class="project-name">GitHub 简体中文汉化</h3>
+            <span class="repo-badge">github-zh-cn</span>
+          </div>
+          <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7"/>
+            <path d="M8 7h9v9"/>
+          </svg>
+        </div>
+        <p class="project-desc-zh">仅翻译界面壳子、保留代码与 README 原文，支持 Tampermonkey 与 Chrome MV3 扩展。</p>
+        <p class="project-desc-en">UI-shell-only Simplified Chinese localization for GitHub — preserves code &amp; READMEs untouched. Built for Tampermonkey &amp; Chrome MV3.</p>
+        <div class="project-meta">
+          <span class="meta-item">
+            <span class="lang-dot" aria-hidden="true"></span>
+            <span>JavaScript</span>
+          </span>
+          <span class="meta-tag">Tampermonkey</span>
+          <span class="meta-tag">Chrome MV3</span>
+          <span class="meta-path">github.com/goudie54321-bot/github-zh-cn</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="section" aria-labelledby="skills-heading">
+      <h2 id="skills-heading" class="section-title">
+        <span>Focus &amp; Stack</span>
+        <span class="section-title-sep" aria-hidden="true">·</span>
+        <span>技能与方向</span>
+      </h2>
+      <ul class="skills-grid">
+        <li class="skill-pill">Browser Extensions</li>
+        <li class="skill-pill">Python Automation</li>
+        <li class="skill-pill">Local-first PWAs</li>
+        <li class="skill-pill">Remotion / Three.js</li>
+        <li class="skill-pill">AI Workflows</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <a class="footer-link" href="https://github.com/goudie54321-bot" target="_blank" rel="noopener noreferrer">
+        <svg class="github-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/>
+        </svg>
+        <span>GitHub · goudie54321-bot</span>
+      </a>
+      <span class="copyright">© Zhenglong Wei</span>
+    </footer>
+  </main>
+</body>
+</html>
